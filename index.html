@@ -1,0 +1,363 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#0d1719">
+<meta name="description" content="JIGZ: THE ARTIST — a text-based life simulation game.">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="manifest" href="./manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="./icon-192.png">
+<link rel="apple-touch-icon" href="./icon-192.png">
+<title>JIGZ: THE ARTIST</title>
+<style>
+:root{--bg:#0d1719;--panel:#142326;--panel2:#192d30;--line:#294144;--text:#e8f0ed;--muted:#9aafaa;--teal:#35b5a5;--teal2:#1d756d;--danger:#d77b75;--gold:#d7b978}
+*{box-sizing:border-box}body{margin:0;background:var(--bg);color:var(--text);font:15px/1.55 system-ui,-apple-system,Segoe UI,sans-serif}
+button,input,textarea,select{font:inherit}button{cursor:pointer;border:1px solid var(--line);background:var(--panel2);color:var(--text);border-radius:10px;padding:10px 13px}button:hover{border-color:var(--teal)}button.primary{background:var(--teal2);border-color:var(--teal2)}button.subtle{background:transparent}button.danger{border-color:#75413f;color:#f0b0aa}
+header{max-width:1080px;margin:auto;padding:25px 22px 12px;display:flex;justify-content:space-between;align-items:center;gap:15px}
+.brand h1{font-size:25px;letter-spacing:.16em;margin:0;color:var(--teal)}.brand p{margin:0;color:var(--muted);font-size:11px;letter-spacing:.18em}
+.save-indicator{font-size:12px;color:var(--muted);text-align:right}
+main{max-width:1080px;margin:auto;padding:10px 22px 50px}
+nav{display:flex;gap:6px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding-bottom:12px;margin-bottom:20px}
+nav button{font-size:12px;letter-spacing:.07em;padding:9px 12px}
+nav button.active{background:var(--teal2);border-color:var(--teal2);color:white}
+.panel{background:var(--panel);border:1px solid var(--line);border-radius:16px;padding:20px;margin-bottom:15px}
+h2{font-size:19px;margin:0 0 12px}h3{font-size:14px;margin:0 0 9px;color:#c9dbd5}
+.muted{color:var(--muted)}.small{font-size:12px}.eyebrow{font-size:10px;letter-spacing:.14em;color:var(--teal);font-weight:700}
+.scene-meta{display:flex;gap:12px;flex-wrap:wrap;color:var(--muted);font-size:12px;margin:8px 0 16px}
+.story{font-size:16px;line-height:1.8;white-space:pre-wrap}
+.choices{display:grid;gap:8px;margin-top:18px}.choice{text-align:left;background:#172a2d;padding:13px}.choice strong{display:block;font-size:14px}.choice span{font-size:12px;color:var(--muted)}
+.inline{display:flex;gap:8px;flex-wrap:wrap}.inline>*{flex:1}
+input,textarea,select{width:100%;background:#0f1d20;color:var(--text);border:1px solid var(--line);border-radius:9px;padding:11px}
+textarea{min-height:90px;resize:vertical}.field{margin:12px 0}.field label{display:block;color:var(--muted);font-size:12px;margin-bottom:5px}
+.tabs{display:flex;gap:7px;flex-wrap:wrap;margin:12px 0}.tabs button{font-size:12px}
+.row{display:flex;justify-content:space-between;gap:12px;align-items:center}.divider{height:1px;background:var(--line);margin:15px 0}
+.progress{height:9px;border-radius:99px;background:#263b3e;overflow:hidden}.progress>span{height:100%;display:block;background:var(--teal);border-radius:99px;transition:width .25s}
+.statgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(145px,1fr));gap:9px}.stat{background:#102023;border:1px solid var(--line);border-radius:11px;padding:12px}.stat b{display:block;font-size:18px}.stat small{color:var(--muted)}
+.listitem{padding:12px 0;border-bottom:1px solid var(--line)}.listitem:last-child{border:0}
+.notice{border-left:3px solid var(--gold);padding:9px 12px;background:#1b2928;color:#d6ded8;font-size:13px;border-radius:0 8px 8px 0}
+.hidden{display:none!important}.pill{font-size:10px;border:1px solid var(--line);border-radius:99px;padding:3px 8px;color:var(--muted)}
+footer{max-width:1080px;margin:auto;padding:0 22px 30px;color:var(--muted);font-size:11px}
+@media(max-width:600px){header{padding:19px 15px 10px}main{padding:8px 14px 35px}.panel{padding:16px}nav{gap:5px}nav button{flex:1} .row.mobilecol{align-items:flex-start;flex-direction:column}}
+
+.phone-shell{max-width:620px;margin:0 auto;background:#101e21;border:1px solid #365256;border-radius:25px;padding:16px;box-shadow:0 16px 45px #0004}
+.phone-status{display:flex;justify-content:space-between;color:var(--muted);font-size:11px;padding:0 5px 13px}
+.phone-heading{display:flex;justify-content:space-between;align-items:center;border-bottom:1px solid var(--line);padding:5px 3px 13px}
+.phone-heading h2{font-size:22px;margin:3px 0 0}
+.phone-status-label{font-size:9px;letter-spacing:.12em;color:var(--teal);border:1px solid var(--line);border-radius:99px;padding:5px 8px}
+.phone-nav{display:flex;gap:5px;overflow-x:auto;padding:12px 0;border-bottom:1px solid var(--line)}
+.phone-nav button{flex:1;white-space:nowrap;font-size:11px;padding:9px 10px;border-radius:9px;background:transparent}
+.phone-nav button.active{background:var(--teal2);border-color:var(--teal2);color:white}
+.phone-content{min-height:300px;padding:14px 2px 18px}
+.phone-bottom{display:flex;align-items:center;justify-content:space-between;color:#6e8984;font-size:9px;letter-spacing:.12em;padding:12px 4px 0;border-top:1px solid var(--line)}
+.phone-home-indicator{width:76px;height:4px;background:#55706d;border-radius:99px}
+.phone-section-title{font-size:12px;color:var(--muted);letter-spacing:.1em;text-transform:uppercase;margin:2px 0 10px}
+.phone-list{display:grid;gap:7px}
+.phone-item{width:100%;display:flex;align-items:center;gap:11px;text-align:left;padding:12px;background:#142629;border:1px solid var(--line);border-radius:12px}
+.phone-item:hover{border-color:var(--teal)}
+.phone-avatar{width:38px;height:38px;flex:0 0 38px;border-radius:50%;display:grid;place-items:center;background:#24413f;color:#bde3d9;font-size:12px;font-weight:700}
+.phone-item-main{min-width:0;flex:1}
+.phone-item-main b{display:block;font-size:13px}
+.phone-item-main small{display:block;color:var(--muted);font-size:11px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.phone-item-meta{font-size:10px;color:var(--muted);white-space:nowrap}
+.phone-empty{padding:22px 14px;text-align:center;border:1px dashed #385052;border-radius:13px;color:var(--muted);font-size:12px;line-height:1.7}
+.phone-back{margin-bottom:12px;background:transparent}
+.phone-chat{display:grid;gap:10px;margin:12px 0 16px}
+.chat-bubble{max-width:82%;padding:10px 12px;border-radius:13px;background:#1c3335;font-size:13px;line-height:1.55;justify-self:start}
+.chat-bubble.mine{justify-self:end;background:#1c625b}
+.chat-time{display:block;font-size:9px;color:#bdd0ca;margin-top:4px}
+.phone-compose{display:flex;gap:7px;align-items:center}
+.phone-compose input{min-width:0;flex:1}
+.phone-compose button{padding:10px 12px}
+.social-apps{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px}
+.social-app{min-height:68px;display:flex;align-items:center;gap:10px;text-align:left;padding:12px;background:#142629;border:1px solid var(--line);border-radius:12px}
+.social-app b{display:block;font-size:13px}
+.social-app small{display:block;color:var(--muted);font-size:10px}
+.social-mark{width:32px;height:32px;border-radius:10px;background:#24413f;display:grid;place-items:center;color:#c5e6dc;font-weight:700}
+.phone-post{padding:13px;background:#142629;border:1px solid var(--line);border-radius:12px;margin:9px 0}
+.phone-post-head{display:flex;justify-content:space-between;gap:8px;font-size:12px}
+.phone-post p{font-size:13px;line-height:1.65;margin:11px 0}
+.phone-post small{font-size:10px;color:var(--muted)}
+.phone-post-actions{display:flex;gap:8px;margin-top:10px}
+.phone-post-actions button{font-size:10px;padding:6px 9px}
+@media(max-width:600px){.phone-shell{padding:12px;border-radius:18px}.phone-nav button{flex:0 0 auto}.phone-content{min-height:260px}}
+
+
+/* Responsive desktop and phone refinements */
+html{min-height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+body{min-height:100vh;overflow-x:hidden}
+button{min-height:42px;touch-action:manipulation}
+input,textarea,select{font-size:16px}
+header,main,footer{width:100%}
+@media(min-width:900px){
+  header{max-width:1240px;padding:30px 30px 14px}
+  main{max-width:1240px;padding:12px 30px 56px}
+  footer{max-width:1240px;padding:0 30px 32px}
+  nav{gap:8px;padding-bottom:15px}
+  nav button{padding:11px 17px;font-size:12px}
+  #game.view{display:grid;grid-template-columns:minmax(0,1fr) 290px;gap:16px;align-items:start}
+  #game.view>.panel{margin:0}
+  #game.view>.panel:first-child{min-width:0}
+  #game.view>.panel:last-child{position:sticky;top:18px}
+  #status.view{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;align-items:start}
+  #status.view>.panel{margin:0;min-width:0}
+  .phone-shell{max-width:720px;padding:20px}
+  .phone-content{min-height:390px}
+}
+@media(max-width:899px){
+  header{padding-top:max(16px,env(safe-area-inset-top))}
+  main{padding-bottom:max(30px,env(safe-area-inset-bottom))}
+  nav{display:grid;grid-template-columns:repeat(3,minmax(0,1fr))}
+  nav button{min-width:0;padding:10px 5px;font-size:11px}
+  .panel{border-radius:13px}
+  .inline{align-items:stretch}
+  .inline>*{min-width:0}
+  .phone-shell{width:100%;max-width:620px}
+}
+@media(max-width:420px){
+  body{font-size:14px}
+  .brand h1{font-size:22px}
+  .save-indicator{font-size:10px}
+  .phone-nav{margin-left:-2px;margin-right:-2px}
+  .phone-nav button{padding:10px 11px}
+  .social-apps{grid-template-columns:1fr}
+  .phone-compose button{min-width:64px}
+  .statgrid{grid-template-columns:repeat(2,minmax(0,1fr))}
+}
+@media(hover:none){
+  button:hover{border-color:var(--line)}
+  button:active{border-color:var(--teal);filter:brightness(1.12)}
+}
+
+</style>
+</head>
+<body>
+<header>
+ <div class="brand"><h1>JIGZ</h1><p>THE ARTIST · LIFE SIMULATION</p></div>
+ <div class="save-indicator"><span id="saveState">Not saved yet</span><br><span id="versionLabel">Version 1.0 · Local save</span></div>
+</header>
+<main>
+<nav id="mainNav">
+ <button data-tab="game" class="active">GAME</button><button data-tab="phone">PHONE</button><button data-tab="status">STATUS</button><button data-tab="discography">DISCOGRAPHY</button><button data-tab="admin">ADMIN PANEL</button>
+</nav>
+<section id="game" class="view">
+ <div class="panel">
+  <div class="eyebrow">MAIN STORY</div>
+  <div class="row mobilecol"><h2 id="sceneTitle">A new chapter</h2><span class="pill" id="sceneTag">Opening setup</span></div>
+  <div class="scene-meta"><span id="sceneDate">Monday · 7:35 AM</span><span id="scenePlace">Quezon City · Your condominium</span></div>
+  <div class="story" id="storyText">Your new life in Quezon City is about to begin. Before the story starts, review your character and choose when you're ready to begin.</div>
+  <div class="choices" id="choices"></div>
+  <div class="divider"></div>
+  <h3>Your own action</h3>
+  <div class="inline"><input id="customAction" placeholder="Type what you want JIGZ to do or say…"><button class="primary" id="customSubmit">Submit</button></div>
+  <p class="muted small">You control JIGZ's actions, words, thoughts and creative decisions. The narrator handles the world and other characters.</p>
+ </div>
+ <div class="panel"><div class="row"><h3>Story notes</h3><span class="pill">Automatic journal</span></div><div id="journalPreview" class="muted small">Your important events will be recorded here.</div></div>
+</section>
+<section id="phone" class="view hidden">
+ <div class="phone-shell">
+  <div class="phone-status"><span id="phoneClock">9:41</span><span>● ● ● ▰</span></div>
+  <div class="phone-heading"><div><div class="eyebrow">JIGZ'S PHONE</div><h2 id="phoneScreenTitle">Messages</h2></div><span class="phone-status-label">ONLINE</span></div>
+  <div class="phone-nav" id="phoneTabs">
+   <button class="active" data-phone="messages">Messages</button><button data-phone="social">SocMed</button><button data-phone="groups">Groups</button><button data-phone="contacts">Contacts</button><button data-phone="notifications">Alerts</button>
+  </div>
+  <div id="phoneContent" class="phone-content"></div>
+  <div class="phone-bottom"><span>JIGZ</span><span class="phone-home-indicator"></span><span>PHONE</span></div>
+ </div>
+</section>
+<section id="status" class="view hidden">
+ <div class="panel"><div class="eyebrow">PLAYER PROFILE</div><h2>JIGZ MARTICIO <span class="pill">JIGZ</span></h2><div class="statgrid"><div class="stat"><small>Residence</small><b>Quezon City</b></div><div class="stat"><small>Course</small><b>BS Biology</b></div><div class="stat"><small>College year</small><b id="yearStat">First Year</b></div><div class="stat"><small>Semester</small><b id="semesterStat">First Semester</b></div></div><div class="divider"></div><div class="row"><h3>Academic progress</h3><b id="progressValue">0%</b></div><div class="progress"><span id="progressBar" style="width:0%"></span></div><p class="muted small" id="periodLabel">Preliminaries · Progress reflects preparation and completed academic responsibilities.</p><div class="notice">Progress is an indicator, not a direct GPA conversion. Semester GPA is evaluated from the full academic record at semester end.</div></div>
+ <div class="panel"><h3>Finances</h3><div class="statgrid"><div class="stat"><small>Monthly allowance</small><b id="allowance">₱12,000</b></div><div class="stat"><small>Available balance</small><b id="balance">₱12,000</b></div><div class="stat"><small>Savings</small><b id="savings">₱0</b></div></div><div class="divider"></div><h3>Academic history</h3><div id="academicHistory" class="muted small">No completed semesters yet.</div></div>
+ <div class="panel"><h3>Current belongings</h3><div id="inventory" class="muted small">No inventory entries yet.</div></div>
+</section>
+<section id="discography" class="view hidden">
+ <div class="panel"><div class="eyebrow">MUSIC CAREER</div><h2>DISCOGRAPHY</h2><p class="muted small">You decide every song title, release, collaboration and creative direction. Nothing is published without your choice.</p><div class="tabs"><button class="active" data-music="catalogue">Catalogue</button><button data-music="business">Career & finances</button></div><div id="musicContent"></div></div>
+</section>
+<section id="admin" class="view hidden">
+ <div class="panel"><div class="eyebrow">GAME MANAGEMENT</div><h2>ADMIN PANEL</h2><p class="muted small">Use this area for special instructions, canon corrections and technical recovery—not ordinary gameplay choices.</p><div class="field"><label>Permanent canon change or special instruction</label><textarea id="adminInstruction" placeholder="Describe a correction or instruction for the game…"></textarea></div><button class="primary" id="saveInstruction">Add to admin notes</button><div id="adminNotes" class="small muted" style="margin-top:12px"></div></div>
+ <div class="panel"><h3>Save & recovery</h3><p class="muted small">Your browser saves automatically. Download a backup before reporting a bug or updating the website.</p><div class="inline"><button class="primary" id="saveGame">↓ SAVE GAME BACKUP</button><button id="reloadGame">↻ RELOAD SAVE</button></div><div class="field"><label>Choose a backup file to restore</label><input type="file" id="backupFile" accept=".json,application/json"></div><div class="notice">Reload Save imports a backup file. It does not refresh the browser page. Keep your backup somewhere safe; clearing browser data can erase local saves.</div></div>
+ <div class="panel"><h3>Bug report</h3><p class="muted small">Create a report containing your current game state and a description of the issue. You can then attach the report when you message the developer.</p><div class="field"><label>What went wrong?</label><textarea id="bugDescription" placeholder="Describe what happened, what you expected, and where it occurred…"></textarea></div><div class="inline"><button class="primary" id="bugReport">CREATE BUG REPORT</button><button id="copyContext">COPY GAME CONTEXT</button></div><p id="adminFeedback" class="muted small" aria-live="polite"></p></div>
+ <div class="panel"><h3>Manual AI bridge</h3><p class="muted small">Copy your game context into ChatGPT when you want the narrator to continue the story. Paste the returned story update below to apply it.</p><button id="copyAI">COPY STORY CONTEXT</button><div class="field"><label>Paste AI response / state update</label><textarea id="aiResponse" placeholder="Paste a structured game update here…"></textarea></div><button class="primary" id="importAI">IMPORT AI RESPONSE</button><p class="muted small">This first version stores your notes and choices locally. It does not connect to a paid AI API or automatically interpret arbitrary prose as game data.</p></div>
+</section>
+</main>
+<footer>JIGZ: THE ARTIST · Prototype 1.0 · Your progress is stored in this browser. Export backups regularly.</footer>
+<script>
+(()=>{
+const KEY='jigz_artist_save_v1';
+const initial={
+ version:1,started:false,scene:0,day:1,time:'7:35 AM',date:'Monday',place:'Quezon City · Your condominium',
+ story:'Your new life in Quezon City is about to begin. Before the story starts, review your character and choose when you are ready.',
+ journal:[],progress:0,year:1,semester:1,period:'Preliminaries',allowance:12000,balance:12000,savings:0,
+ history:[],inventory:['Phone','Laptop','Old acoustic guitar','College essentials'],messages:[],groups:[],posts:[],contacts:[],notifications:[],
+ songs:[],songNotes:[],musicCosts:0,royalties:0,contracts:[],adminNotes:[],customNotes:[]
+};
+let state=load();
+function clone(x){return JSON.parse(JSON.stringify(x))}
+function load(){try{let x=JSON.parse(localStorage.getItem(KEY));return x&&x.version===1?{...clone(initial),...x}:clone(initial)}catch(e){return clone(initial)}}
+function persist(){try{localStorage.setItem(KEY,JSON.stringify(state));document.getElementById('saveState').textContent='Saved locally · '+new Date().toLocaleTimeString([],{hour:'2-digit',minute:'2-digit'});}catch(e){document.getElementById('saveState').textContent='Local save unavailable — export a backup';}}
+function download(name,data){const blob=new Blob([data],{type:'application/json'});const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;a.click();URL.revokeObjectURL(a.href)}
+function money(n){return '₱'+Number(n||0).toLocaleString('en-PH')}
+function esc(s){return String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function journal(s){state.journal.unshift({date:state.date+' · '+state.time,text:s});state.journal=state.journal.slice(0,80)}
+function startGame(){state.started=true;state.story='Your first chapter in Quezon City begins. Morning light reaches the condo windows. Your first-year BS Biology journey at OLFU is ahead, along with a new routine and a city you are still getting used to. Your phone rests nearby.';state.scene=1;journal('Started a new life in Quezon City.');render()}
+const scenes=[
+ {title:'A new chapter',tag:'Opening day',date:'Monday · 7:35 AM',place:'Quezon City · Your condominium',text:'Your first academic year at OLFU is approaching. Your things are still being organized after moving to Quezon City. Morning light reaches the condo windows. Your phone rests on the desk, and your class schedule is waiting to be checked.',choices:[
+ ['Check your phone','See messages and notifications.','phone'],
+ ['Review your college schedule','Look over the upcoming academic routine.','study'],
+ ['Prepare breakfast','Start the morning routine.','routine'],
+ ['Organize your belongings','Settle into the condo.','home']]},
+ {title:'Finding your rhythm',tag:'First week',date:'Monday · 8:10 AM',place:'Quezon City · Your condominium',text:'The morning is moving along. Your new routine is beginning to take shape, but there is still plenty to learn about your classes, neighborhood and the people you will meet.',choices:[
+ ['Review Biology notes','Spend focused time preparing for class.','study'],
+ ['Practice guitar for a while','Make room for music in your day.','music'],
+ ['Head out and explore nearby places','Get familiar with your surroundings.','outside'],
+ ['Take a break','Give yourself a little downtime.','rest']]}
+];
+function action(label,kind){
+ if(!state.started){startGame();return}
+ const effects={
+ study:[9,'You set aside time for your academic responsibilities. The work gives you a little more confidence heading into the semester.'],
+ routine:[2,'You take care of your morning routine and get ready for the day.'],
+ home:[1,'You spend some time organizing your space and belongings.'],
+ music:[-2,'You make time for music. It is a meaningful part of your day, though it takes time away from academic preparation.'],
+ outside:[-1,'You spend time getting familiar with the area. It is useful, but the outing takes up part of your available time.'],
+ rest:[1,'You give yourself time to recharge. Rest can support a more balanced routine.'],
+ phone:[0,'You check your phone and catch up on the latest updates.']
+ };
+ const [delta,text]=effects[kind]||[0,'You spend some time on that activity.'];
+ state.progress=Math.max(0,Math.min(100,state.progress+delta));
+ state.story=text;
+ state.time=kind==='outside'?'9:20 AM':kind==='study'?'9:00 AM':'8:30 AM';
+ state.scene++;
+ journal(label+': '+text);
+ if(kind==='phone')setTab('phone');
+ render();
+}
+function renderGame(){
+ const scene=state.started?scenes[Math.min(state.scene,scenes.length-1)]:scenes[0];
+ document.getElementById('sceneTitle').textContent=state.started?scene.title:'A new chapter';
+ document.getElementById('sceneTag').textContent=state.started?scene.tag:'Opening setup';
+ document.getElementById('sceneDate').textContent=state.started?(state.date+' · '+state.time):scene.date;
+ document.getElementById('scenePlace').textContent=state.place;
+ document.getElementById('storyText').textContent=state.started?state.story:scene.text;
+ const c=document.getElementById('choices');c.innerHTML='';
+ if(!state.started){const b=document.createElement('button');b.className='choice primary';b.innerHTML='<strong>Begin JIGZ’s story</strong><span>Initialize the first playthrough.</span>';b.onclick=startGame;c.append(b);return}
+ scene.choices.forEach(([name,desc,kind])=>{const b=document.createElement('button');b.className='choice';b.innerHTML='<strong>'+esc(name)+'</strong><span>'+esc(desc)+'</span>';b.onclick=()=>action(name,kind);c.append(b)});
+}
+let phoneSection='messages', openConversation=null, openSocialApp=null;
+function phoneInitials(name){return String(name||'?').split(/\s+/).slice(0,2).map(x=>x[0]||'').join('').toUpperCase()}
+function renderPhone(){
+ const root=document.getElementById('phoneContent');
+ const title=document.getElementById('phoneScreenTitle');
+ document.querySelectorAll('[data-phone]').forEach(b=>b.classList.toggle('active',b.dataset.phone===phoneSection));
+ const sectionNames={messages:'Messages',social:'Social Media',groups:'Group Chats',contacts:'Contacts',notifications:'Notifications'};
+ title.textContent=sectionNames[phoneSection]||'Phone';
+ const empty=(heading,body)=>`<div class="phone-empty"><b>${esc(heading)}</b><br>${esc(body)}</div>`;
+ const people=Array.isArray(state.contacts)?state.contacts:[];
+ const chats=Array.isArray(state.messages)?state.messages:[];
+ const groups=Array.isArray(state.groups)?state.groups:[];
+ const posts=Array.isArray(state.posts)?state.posts:[];
+ if(phoneSection==='messages'){
+  if(openConversation!==null){
+   const chat=chats.find(x=>String(x.id)===String(openConversation));
+   if(!chat){openConversation=null;renderPhone();return}
+   const items=Array.isArray(chat.items)?chat.items:[];
+   root.innerHTML=`<button class="phone-back" data-phone-back="messages">← Back to messages</button>
+    <div class="row"><div><h3 style="margin:0">${esc(chat.name||'Conversation')}</h3><span class="muted small">${esc(chat.subtitle||'Private conversation')}</span></div></div>
+    <div class="phone-chat">${items.length?items.map(m=>`<div class="chat-bubble ${m.from==='jigz'?'mine':''}">${esc(m.text)}<span class="chat-time">${esc(m.time||'')}</span></div>`).join(''):empty('No messages yet','This conversation is ready when the story brings it to life.')}</div>
+    <form class="phone-compose" id="phoneCompose"><input id="phoneMessageInput" placeholder="Message…" autocomplete="off"><button class="primary" type="submit">Send</button></form>
+    <p class="muted small">You control what JIGZ sends. NPC replies happen through the story and their own schedules.</p>`;
+  }else{
+   root.innerHTML=`<div class="phone-section-title">Recent conversations</div>${chats.length?`<div class="phone-list">${chats.map(c=>`<button class="phone-item" data-open-chat="${esc(c.id)}"><span class="phone-avatar">${esc(phoneInitials(c.name))}</span><span class="phone-item-main"><b>${esc(c.name||'Conversation')}</b><small>${esc(c.preview||'Open conversation')}</small></span><span class="phone-item-meta">${esc(c.time||'')}</span></button>`).join('')}</div>`:empty('No messages yet','When someone from JIGZ’s life sends a message, their conversation will appear here.')}`;
+  }
+ }else if(phoneSection==='social'){
+  if(openSocialApp){
+   const appPosts=posts.filter(p=>(p.app||'Instagram').toLowerCase()===openSocialApp.toLowerCase());
+   root.innerHTML=`<button class="phone-back" data-phone-back="social">← All social apps</button><div class="row"><h3 style="margin:0">${esc(openSocialApp)}</h3><span class="pill">FEED</span></div><p class="muted small">Posts from people in JIGZ’s world. You choose if and how JIGZ interacts.</p>
+    ${appPosts.length?appPosts.map((p,i)=>`<article class="phone-post"><div class="phone-post-head"><b>${esc(p.author||'Unknown')}</b><small>${esc(p.time||'')}</small></div><p>${esc(p.text||'')}</p><small>${esc(p.location||'')}</small><div class="phone-post-actions"><button data-like-post="${esc(p.id??i)}">♡ Like</button><button data-comment-post="${esc(p.id??i)}">Comment</button></div></article>`).join(''):empty('Your feed is quiet for now','Posts will appear here as NPCs join the story and use their own social accounts.')}`;
+  }else{
+   const apps=[['Instagram','IG','Photos, stories and everyday updates'],['Facebook','f','Friends, pages and events'],['X','X','Short posts and public conversations'],['TikTok','♪','Short videos and creator updates']];
+   root.innerHTML=`<div class="phone-section-title">Choose an app</div><div class="social-apps">${apps.map(([name,mark,desc])=>`<button class="social-app" data-open-social="${name}"><span class="social-mark">${mark}</span><span><b>${name}</b><small>${desc}</small></span></button>`).join('')}</div><p class="muted small" style="margin-top:13px">Each app has its own feed. NPC activity appears naturally as the story develops.</p>`;
+  }
+ }else if(phoneSection==='groups'){
+  root.innerHTML=`<div class="phone-section-title">Group conversations</div>${groups.length?`<div class="phone-list">${groups.map(g=>`<button class="phone-item" data-open-group="${esc(g.id)}"><span class="phone-avatar">#</span><span class="phone-item-main"><b>${esc(g.name||'Group chat')}</b><small>${esc(g.preview||'Open group chat')}</small></span><span class="phone-item-meta">${esc(g.time||'')}</span></button>`).join('')}</div>`:empty('No group chats yet','Friend groups and college group chats will show up here once they are established.')}`;
+ }else if(phoneSection==='contacts'){
+  root.innerHTML=`<div class="phone-section-title">People</div>${people.length?`<div class="phone-list">${people.map(p=>`<div class="phone-item"><span class="phone-avatar">${esc(phoneInitials(p.name))}</span><span class="phone-item-main"><b>${esc(p.name||'Contact')}</b><small>${esc(p.detail||p.relationship||'Contact')}</small></span></div>`).join('')}</div>`:empty('No contacts yet','People JIGZ meets will be added here, along with relevant relationship history.')}`;
+ }else{
+  const notices=Array.isArray(state.notifications)?state.notifications:[];
+  root.innerHTML=`<div class="phone-section-title">Recent notifications</div>${notices.length?`<div class="phone-list">${notices.map(n=>`<div class="phone-item"><span class="phone-avatar">•</span><span class="phone-item-main"><b>${esc(n.title||'Notification')}</b><small>${esc(n.text||'')}</small></span><span class="phone-item-meta">${esc(n.time||'')}</span></div>`).join('')}</div>`:empty('You’re all caught up','New messages, social interactions, invitations and reminders will appear here.')}`;
+ }
+}
+function sendPhoneMessage(text){
+ const chat=state.messages.find(x=>String(x.id)===String(openConversation));
+ if(!chat||!text.trim())return;
+ if(!Array.isArray(chat.items))chat.items=[];
+ chat.items.push({from:'jigz',text:text.trim(),time:state.time||''});
+ chat.preview='You: '+text.trim();chat.time='Now';
+ journal('Sent a message to '+(chat.name||'a contact')+'.');
+ persist();renderPhone();
+}
+function renderStatus(){
+ document.getElementById('yearStat').textContent=['','First Year','Second Year','Third Year','Fourth Year'][state.year]||'First Year';
+ document.getElementById('semesterStat').textContent=state.semester===1?'First Semester':'Second Semester';
+ document.getElementById('progressValue').textContent=state.progress+'%';document.getElementById('progressBar').style.width=state.progress+'%';
+ document.getElementById('periodLabel').textContent=state.period+' · Progress reflects preparation and completed academic responsibilities.';
+ document.getElementById('balance').textContent=money(state.balance);document.getElementById('savings').textContent=money(state.savings);
+ document.getElementById('academicHistory').innerHTML=state.history.length?state.history.map(x=>'<div class="listitem">'+esc(x.label)+' — GPA: '+esc(x.gpa)+'</div>').join(''):'No completed semesters yet.';
+ document.getElementById('inventory').textContent=state.inventory.join(' · ')||'No inventory entries yet.';
+}
+function renderMusic(which='catalogue'){
+ const root=document.getElementById('musicContent');
+ if(which==='catalogue')root.innerHTML='<p class="muted small">No public releases yet. You choose all titles and release decisions.</p><div class="field"><label>Song / release title</label><input id="songTitle" placeholder="Your title"></div><div class="field"><label>Type</label><select id="songType"><option>Unreleased single</option><option>Single</option><option>EP</option><option>Album</option><option>Collaboration</option></select></div><button class="primary" id="addSong">ADD TO DISCOGRAPHY</button><div class="divider"></div>'+state.songs.map(s=>'<div class="listitem"><b>'+esc(s.title)+'</b><div class="muted small">'+esc(s.type)+' · '+esc(s.status)+'</div></div>').join('');
+ else if(which==='vault')root.innerHTML='<p class="muted small">Private songwriting notes are optional. The game will never reveal or publish them automatically.</p><textarea id="songNote" placeholder="Write a private song idea or note…"></textarea><button id="addNote" class="primary">SAVE PRIVATE NOTE</button>'+state.songNotes.map(n=>'<div class="listitem">'+esc(n)+'</div>').join('');
+ else root.innerHTML='<div class="statgrid"><div class="stat"><small>Recording expenses</small><b>'+money(state.musicCosts)+'</b></div><div class="stat"><small>Royalties</small><b>'+money(state.royalties)+'</b></div></div><p class="muted small">Contracts, rights, expenses and royalties will be recorded as they arise in the story.</p>';
+ const add=document.getElementById('addSong');if(add)add.onclick=()=>{const title=document.getElementById('songTitle').value.trim();if(!title)return alert('Enter a title first.');state.songs.push({title,type:document.getElementById('songType').value,status:'Unreleased'});journal('Added '+title+' to the music catalogue.');persist();renderMusic();};
+ const note=document.getElementById('addNote');if(note)note.onclick=()=>{const val=document.getElementById('songNote').value.trim();if(val){state.songNotes.push(val);persist();renderMusic('vault')}};
+}
+function renderAdmin(){document.getElementById('adminNotes').innerHTML=state.adminNotes.map(n=>'<div class="listitem">'+esc(n)+'</div>').join('')||'No admin notes yet.'}
+function render(){renderGame();renderStatus();renderAdmin();document.getElementById('journalPreview').textContent=state.journal.slice(0,4).map(x=>x.date+' — '+x.text).join(' · ')||'Your important events will be recorded here.';persist()}
+function setTab(tab){document.querySelectorAll('.view').forEach(x=>x.classList.toggle('hidden',x.id!==tab));document.querySelectorAll('#mainNav button').forEach(x=>x.classList.toggle('active',x.dataset.tab===tab));if(tab==='phone')renderPhone();if(tab==='discography')renderMusic()}
+document.querySelectorAll('#mainNav button').forEach(b=>b.onclick=()=>setTab(b.dataset.tab));
+document.querySelectorAll('[data-phone]').forEach(b=>b.onclick=()=>{phoneSection=b.dataset.phone;openConversation=null;openSocialApp=null;renderPhone()});
+document.getElementById('phoneContent').addEventListener('click',e=>{
+ const back=e.target.closest('[data-phone-back]');
+ if(back){phoneSection=back.dataset.phoneBack;openConversation=null;openSocialApp=null;renderPhone();return}
+ const chat=e.target.closest('[data-open-chat]');
+ if(chat){openConversation=chat.dataset.openChat;renderPhone();return}
+ const app=e.target.closest('[data-open-social]');
+ if(app){openSocialApp=app.dataset.openSocial;renderPhone();return}
+ const like=e.target.closest('[data-like-post]');
+ if(like){like.textContent=like.textContent.includes('Liked')?'♡ Like':'♥ Liked';return}
+ const comment=e.target.closest('[data-comment-post]');
+ if(comment){alert('You can decide what JIGZ comments through the story.');return}
+});
+document.getElementById('phoneContent').addEventListener('submit',e=>{
+ if(e.target.id==='phoneCompose'){e.preventDefault();const input=document.getElementById('phoneMessageInput');sendPhoneMessage(input.value)}
+});
+document.querySelectorAll('[data-music]').forEach(b=>b.onclick=()=>{document.querySelectorAll('[data-music]').forEach(x=>x.classList.toggle('active',x===b));renderMusic(b.dataset.music)});
+document.getElementById('customSubmit').onclick=()=>{const v=document.getElementById('customAction').value.trim();if(!v)return;state.customNotes.push(v);state.story='You choose to: '+v+'. The scene will respond to your action as the story develops.';journal('Custom action: '+v);document.getElementById('customAction').value='';render()};
+document.getElementById('saveInstruction').onclick=()=>{const v=document.getElementById('adminInstruction').value.trim();if(v){state.adminNotes.unshift(v);document.getElementById('adminInstruction').value='';renderAdmin();persist()}};
+document.getElementById('saveGame').onclick=()=>{persist();download('JIGZ-save-backup.json',JSON.stringify(state,null,2));document.getElementById('adminFeedback').textContent='Backup created. Keep this file somewhere safe.'};
+document.getElementById('reloadGame').onclick=()=>document.getElementById('backupFile').click();
+document.getElementById('backupFile').onchange=async e=>{const f=e.target.files[0];if(!f)return;try{const obj=JSON.parse(await f.text());if(!obj||obj.version!==1||!Array.isArray(obj.journal))throw Error('This does not look like a compatible JIGZ backup.');if(!confirm('Import this backup and replace the current browser save? Download a backup of the current game first if you need it.'))return;state={...clone(initial),...obj};render();document.getElementById('adminFeedback').textContent='Backup imported successfully.';}catch(err){document.getElementById('adminFeedback').textContent='Could not import backup: '+err.message;}e.target.value=''};
+function context(){return JSON.stringify({game:'JIGZ: THE ARTIST',version:state.version,save:state,notes:'Preserve established canon. User controls JIGZ. Do not invent song titles or dialogue/actions for JIGZ.'},null,2)}
+async function copy(text){try{await navigator.clipboard.writeText(text);return true}catch(e){return false}}
+document.getElementById('copyContext').onclick=async()=>{const ok=await copy(context());document.getElementById('adminFeedback').textContent=ok?'Game context copied.':'Clipboard access unavailable; use Save Game Backup instead.'};
+document.getElementById('copyAI').onclick=async()=>{const ok=await copy(context());document.getElementById('adminFeedback').textContent=ok?'Story context copied. Paste it into ChatGPT.':'Clipboard unavailable; export a backup.'};
+document.getElementById('bugReport').onclick=()=>{const desc=document.getElementById('bugDescription').value.trim();download('JIGZ-bug-report.json',JSON.stringify({description:desc,createdAt:new Date().toISOString(),gameState:state},null,2));document.getElementById('adminFeedback').textContent='Bug report file created. Attach it when you report the issue.'};
+document.getElementById('importAI').onclick=()=>{const raw=document.getElementById('aiResponse').value.trim();if(!raw)return;state.customNotes.push('Imported AI response: '+raw);state.story='AI response saved to game notes. Review it and apply any canon changes through Admin Notes.';journal('Imported an AI response into notes.');document.getElementById('aiResponse').value='';render();document.getElementById('adminFeedback').textContent='Response saved as a note. This prototype does not automatically parse story prose into game-state changes.'};
+render();
+})();
+
+// PWA support: the service worker and manifest are served from this GitHub Pages project path.
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('./sw.js').catch(() => {
+      // The game remains playable if service-worker registration is unavailable.
+    });
+  });
+}
+
+</script>
+</body>
+</html>
